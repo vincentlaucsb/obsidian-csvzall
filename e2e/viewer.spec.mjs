@@ -39,6 +39,12 @@ async function capture(page, info, name) {
   await page.screenshot({ path: info.outputPath(name), animations: "disabled", caret: "hide" });
 }
 
+async function expectUprightGrid(grid, value) {
+  const title = grid.getByRole("columnheader", { name: "Title", exact: true });
+  await expect(title.locator(".ag-header-cell-text")).toHaveCSS("font-style", "normal");
+  await expect(grid.getByRole("gridcell", { name: value, exact: true })).toHaveCSS("font-style", "normal");
+}
+
 for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dark", "../.mobile-dist"]]) {
   test(`${edition} opens and edits a CSV in Obsidian`, async ({}, info) => {
     const vault = info.outputPath("Library");
@@ -70,6 +76,7 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       const cell = name => viewer.getByRole("gridcell", { name, exact: true });
       await expect(cell("The Blue Castle")).toBeVisible();
       await expect(viewer.locator("html")).toHaveAttribute("data-csvzall-host-theme", theme);
+      await expectUprightGrid(viewer.locator("#grid"), "The Blue Castle");
       await page.locator(".sidebar-toggle-button.mod-left").click();
       await page.mouse.move(650, 21);
       await expect.poll(async () => (await iframe.boundingBox()).width).toBeGreaterThan(1200);
@@ -103,6 +110,7 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
         await sql.fill("SELECT Title, Author, Pages FROM data\nWHERE CAST(Status AS TEXT) = 'Finished'\nORDER BY CAST(Pages AS INTEGER) DESC;");
         await sql.press("Control+Enter");
         await expect(viewer.locator("#sql-grid").getByRole("gridcell").first()).toHaveText("Jane Eyre");
+        await expectUprightGrid(viewer.locator("#sql-grid"), "Jane Eyre");
 
         await capture(page, info, "desktop-query.png");
         await scan(frame, info, "query");

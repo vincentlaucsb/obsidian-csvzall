@@ -1,11 +1,11 @@
 {
   "sourceRepo": "vincentlaucsb/csvzall",
-  "sourceCommit": "e768b8aaf2ad0cfcafedc600a78de4670b3eeff0",
-  "sourceRef": "HEAD",
+  "sourceCommit": "78dbe5716b3056fddc8759974fa051a9ba1042bd",
+  "sourceRef": "master",
   "sourceDirty": false,
   "javascriptSha256": "37872d509abc96a858ad7937f685e9cf1d6d75caba8c384513cdfc34e337d2b0",
   "workerSha256": "9c73b866b6a8934a1ce34289815db199376ca7f30dae3b2238c3c8a00b03c8cd",
   "sourcePath": "src/viewer_wasm/web/dist-embedded",
-  "sourceDist": "E:\\GitHub\\csvzall\\out\\release-verify-1.1.0\\source\\src\\viewer_wasm\\web\\dist-embedded",
-  "syncedAt": "2026-12-31T00:34:06.636Z"
+  "sourceDist": "../csvzall/src/viewer_wasm/web/dist-embedded",
+  "syncedAt": "2026-12-31T03:09:33.113Z"
 }

@@ -44,7 +44,9 @@ desktops, run the same build steps, then `cd e2e` and run
 `npx playwright test --ignore-snapshots`. Font rendering and window controls vary by OS.
 
 The [tests](../e2e/viewer.spec.mjs) check keyboard focus, editing, cancellation,
-query execution, theme propagation and clearance above the status bar. Axe scans
+query execution, theme propagation and clearance above the status bar. They also
+check the computed font style of named headers and data cells in the CSV and
+SQL grids, even with screenshot comparisons disabled. Axe scans
 the viewer iframe for WCAG A and AA violations in each captured state. The only
 known exception is [the SQLite reference link](https://github.com/vincentlaucsb/csvzall/issues/42).
 Review the JSON reports alongside the images. Automated checks cannot verify
@@ -54,8 +56,8 @@ Download the **obsidian-viewers** artifact for current captures, axe reports
 and Playwright diffs on mismatches. CI never accepts missing or changed baselines.
 For an intentional change, review the actual Linux capture at full size, copy
 the approved PNG to [e2e/screenshots](../e2e/screenshots) under its original
-name and commit it. The desktop query and Lite edit images also appear on the
-Community pages. Keep them free of transient notices, clipped text and private data.
+name and commit it. Keep images free of transient notices, clipped text and
+private data so they can be uploaded separately to the Obsidian gallery.
 
 ## Type-safety gate
 
