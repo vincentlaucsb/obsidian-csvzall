@@ -54,8 +54,8 @@ Download the **obsidian-viewers** artifact for current captures, axe reports
 and Playwright diffs on mismatches. CI never accepts missing or changed baselines.
 For an intentional change, review the actual Linux capture at full size, copy
 the approved PNG to [e2e/screenshots](../e2e/screenshots) under its original
-name and commit it. The desktop query and Lite edit images also appear on the
-Community pages. Keep them free of transient notices, clipped text and private data.
+name and commit it. Keep images free of transient notices, clipped text and
+private data so they can be uploaded separately to the Obsidian gallery.
 
 ## Type-safety gate
 
