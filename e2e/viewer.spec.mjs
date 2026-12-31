@@ -19,7 +19,7 @@ async function scan(frame, info, state) {
   const summary = violations.map(({ id, impact, nodes }) => ({
     id, impact, count: nodes.length, target: nodes[0].target, reason: nodes[0].failureSummary,
   }));
-  console.log(summary);
+  if (summary.length) console.log(summary);
   expect.soft(summary.filter(v => ["serious", "critical"].includes(v.impact))).toEqual([]);
 }
 
@@ -55,9 +55,12 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       await expect(cell("The Blue Castle")).toBeVisible();
       await expect(viewer.locator("html")).toHaveAttribute("data-csvzall-host-theme", theme);
       await page.locator(".sidebar-toggle-button.mod-left").click();
-      await page.mouse.move(0, 0);
+      await page.mouse.move(650, 21);
       await expect.poll(async () => (await iframe.boundingBox()).width).toBeGreaterThan(1200);
       await expect(page.locator(".notice")).toHaveCount(0);
+      const count = await viewer.locator("#record-count").boundingBox();
+      const bar = await page.locator(".status-bar").boundingBox();
+      expect.soft(count.y + count.height).toBeLessThanOrEqual(bar.y);
       await expect.soft(page).toHaveScreenshot(`${edition}-library.png`);
       const frame = await (await iframe.elementHandle()).contentFrame();
       await scan(frame, info, "library");
@@ -69,7 +72,7 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       const input = viewer.locator(".ag-cell-inline-editing input");
       await expect(input).toBeFocused();
       await input.fill("Lucy Maud Montgomery");
-      await page.mouse.move(0, 0);
+      await page.mouse.move(650, 21);
       if (edition === "lite") {
         await expect.soft(page).toHaveScreenshot("lite-edit.png");
         await scan(frame, info, "edit");
@@ -80,17 +83,19 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       if (edition === "desktop") {
         await viewer.getByRole("button", { name: "SQLite query" }).click();
         const sql = viewer.getByRole("textbox", { name: /SQLite query/ });
-        await sql.fill("SELECT Title, Author, Pages FROM data\nWHERE Status = 'Finished'\nORDER BY CAST(Pages AS INTEGER) DESC;");
+        await sql.fill("SELECT Title, Author, Pages FROM data\nWHERE CAST(Status AS TEXT) = 'Finished'\nORDER BY CAST(Pages AS INTEGER) DESC;");
         await sql.press("Control+Enter");
         await expect(viewer.locator("#sql-grid").getByRole("gridcell").first()).toHaveText("Jane Eyre");
-        await page.mouse.move(0, 0);
+        await page.mouse.move(650, 21);
         await expect.soft(page).toHaveScreenshot("desktop-query.png");
         await scan(frame, info, "query");
       }
-    } finally {
-      if (page && !page.isClosed() && info.errors.length) {
+    } catch (error) {
+      if (page && !page.isClosed()) {
         await page.screenshot({ path: info.outputPath("failure.png") });
       }
+      throw error;
+    } finally {
       await browser?.close();
       proc.kill();
     }
