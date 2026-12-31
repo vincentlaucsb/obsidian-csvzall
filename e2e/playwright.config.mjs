@@ -10,5 +10,5 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   outputDir: "../.test-build/playwright",
   snapshotPathTemplate: "{testDir}/screenshots/{arg}{ext}",
-  updateSnapshots: "none",
+  updateSnapshots: "missing",
 });

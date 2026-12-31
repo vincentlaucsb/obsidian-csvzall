@@ -7,7 +7,7 @@ import ObsidianLauncher from "obsidian-launcher";
 const version = "1.16.2";
 const file = "Reading list.csv";
 
-async function scan(frame, info) {
+async function scan(frame, info, state) {
   await frame.evaluate(axe.source);
   const violations = await frame.evaluate(async () => {
     const results = await window.axe.run(document, {
@@ -15,9 +15,7 @@ async function scan(frame, info) {
     });
     return results.violations;
   });
-  await info.attach("accessibility", {
-    body: JSON.stringify(violations, null, 2), contentType: "application/json",
-  });
+  await writeFile(info.outputPath(state + "-axe.json"), JSON.stringify(violations, null, 2));
   const summary = violations.map(({ id, impact, nodes }) => ({
     id, impact, count: nodes.length, target: nodes[0].target, reason: nodes[0].failureSummary,
   }));
@@ -56,10 +54,13 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       const cell = name => viewer.getByRole("gridcell", { name, exact: true });
       await expect(cell("The Blue Castle")).toBeVisible();
       await expect(viewer.locator("html")).toHaveAttribute("data-csvzall-host-theme", theme);
+      await page.locator(".sidebar-toggle-button.mod-left").click();
       await page.mouse.move(0, 0);
+      await expect.poll(async () => (await iframe.boundingBox()).width).toBeGreaterThan(1200);
       await expect(page.locator(".notice")).toHaveCount(0);
       await expect.soft(page).toHaveScreenshot(`${edition}-library.png`);
-      await scan(await (await iframe.elementHandle()).contentFrame(), info);
+      const frame = await (await iframe.elementHandle()).contentFrame();
+      await scan(frame, info, "library");
 
       await cell("The Blue Castle").click();
       await page.keyboard.press("ArrowRight");
@@ -67,9 +68,25 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       await page.keyboard.press("Enter");
       const input = viewer.locator(".ag-cell-inline-editing input");
       await expect(input).toBeFocused();
-      await input.fill("Updated author");
+      await input.fill("Lucy Maud Montgomery");
+      await page.mouse.move(0, 0);
+      if (edition === "lite") {
+        await expect.soft(page).toHaveScreenshot("lite-edit.png");
+        await scan(frame, info, "edit");
+      }
       await input.press("Escape");
       await expect(cell("L. M. Montgomery")).toBeFocused();
+
+      if (edition === "desktop") {
+        await viewer.getByRole("button", { name: "SQLite query" }).click();
+        const sql = viewer.getByRole("textbox", { name: /SQLite query/ });
+        await sql.fill("SELECT Title, Author, Pages FROM data\nWHERE Status = 'Finished'\nORDER BY CAST(Pages AS INTEGER) DESC;");
+        await sql.press("Control+Enter");
+        await expect(viewer.locator("#sql-grid").getByRole("gridcell").first()).toHaveText("Jane Eyre");
+        await page.mouse.move(0, 0);
+        await expect.soft(page).toHaveScreenshot("desktop-query.png");
+        await scan(frame, info, "query");
+      }
     } finally {
       if (page && !page.isClosed() && info.errors.length) {
         await page.screenshot({ path: info.outputPath("failure.png") });
