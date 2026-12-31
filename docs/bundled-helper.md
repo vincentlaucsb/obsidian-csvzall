@@ -21,7 +21,7 @@ build identity remain independent of this JavaScript payload representation.
 `native-binaries/build.json` pins the csvzall source commit and version, every
 compiled dependency's commit, CMake/Python/Ninja/esbuild versions, target runner labels,
 and CMake configuration. Windows x64, macOS arm64, and Linux x64 are supported.
-The macOS recipe targets macOS 13.3 or later. Linux uses GCC 14; Windows uses
+The macOS recipe targets macOS 13.3 or later. Linux uses GCC 15 on Ubuntu 26.04. Windows uses
 Visual Studio 2022. The build verifies all three upstream source version markers.
 
 IPO (link-time optimization) is enabled only for Linux, where local measurements

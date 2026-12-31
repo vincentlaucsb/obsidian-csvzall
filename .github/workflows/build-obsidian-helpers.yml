@@ -67,7 +67,7 @@ jobs:
           python -m pip install "cmake==$($config.tools.cmake)" "ninja==$($config.tools.ninja)"
       - name: Install Linux C++23 compiler
         if: runner.os == 'Linux' && steps.cache.outputs.cache-hit != 'true'
-        run: sudo apt-get update && sudo apt-get install -y g++-14
+        run: sudo apt-get update && sudo apt-get install -y g++-15
       - name: Configure MSVC developer environment
         if: runner.os == 'Windows' && steps.cache.outputs.cache-hit != 'true'
         uses: ilammy/msvc-dev-cmd@v1

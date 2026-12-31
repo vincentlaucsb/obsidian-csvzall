@@ -1,13 +1,13 @@
-const CACHE_NAME = "csvzall-viewer-27df1b76e4a4";
+const CACHE_NAME = "csvzall-viewer-7531220b98a9";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./assets/csv-worker-DYNFgkhV.js",
-  "./assets/index-CoJ3j7j6.css",
-  "./assets/index-DT_RxTC5.js"
+  "./assets/csv-worker-DIyioxKQ.js",
+  "./assets/index-ClNHfm6x.js",
+  "./assets/index-Dc7CTZZ7.css"
 ];
 
 self.addEventListener('install', (event) => {

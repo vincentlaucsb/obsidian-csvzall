@@ -87,7 +87,7 @@ test("helper reuse survives plugin-only edits but invalidates source, dependenci
   for (const change of [
     config => { config.sourceCommit = "a".repeat(40); },
     config => { config.dependencies.svg.commit = "b".repeat(40); },
-    config => { config.targets["linux-x64"].cmakeOptions.CMAKE_CXX_COMPILER = "g++-15"; },
+    config => { config.targets["linux-x64"].cmakeOptions.CMAKE_CXX_COMPILER += "-alternate"; },
     config => { config.tools.cmake = "3.31.9"; },
   ]) {
     const config = structuredClone(initial.config); change(config); json(pin, config);

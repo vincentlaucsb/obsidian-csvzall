@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repository": "vincentlaucsb/csvzall",
-  "sourceCommit": "e79ab195bdbff53f399a94a4e37464d181143a3c",
-  "version": "1.0.0",
+  "sourceCommit": "e768b8aaf2ad0cfcafedc600a78de4670b3eeff0",
+  "version": "1.1.0",
   "tools": { "cmake": "3.31.10", "ninja": "1.13.2", "python": "3.12", "esbuild": "0.25.12" },
   "cmakeOptions": {
     "CMAKE_BUILD_TYPE": "Release",
@@ -20,7 +20,7 @@
     "BUILD_TESTING": "OFF"
   },
   "dependencies": {
-    "csv-parser": { "repository": "vincentlaucsb/csv-parser", "commit": "efd727406c504366305b8d8140e50f017d545b2f", "cmakeVariable": "CSV_PARSER_ROOT" },
+    "csv-parser": { "repository": "vincentlaucsb/csv-parser", "commit": "49b52ebaa54dd28beb6bcc07a7537a7387ab0d6f", "cmakeVariable": "CSV_PARSER_ROOT" },
     "argparse": { "repository": "p-ranav/argparse", "commit": "68fd0277eea5412aff9b91c0b70efc698359dae0", "cmakeVariable": "FETCHCONTENT_SOURCE_DIR_ARGPARSE" },
     "indicators": { "repository": "p-ranav/indicators", "commit": "26d39ad8fb438f5f50fb16427f554045d8431030", "cmakeVariable": "FETCHCONTENT_SOURCE_DIR_INDICATORS" },
     "sqlitecpp": { "repository": "SRombauts/SQLiteCpp", "commit": "08aa70a45ea52abcd8ee6b5d1ab1542140b3c7f5", "cmakeVariable": "FETCHCONTENT_SOURCE_DIR_SQLITECPP" },
@@ -32,7 +32,7 @@
     "catch2": { "repository": "catchorg/Catch2", "commit": "fa43b77429ba76c462b1898d6cd2f2d7a9416b14", "cmakeVariable": "FETCHCONTENT_SOURCE_DIR_CATCH2" }
   },
   "targets": {
-    "linux-x64": { "runner": "ubuntu-24.04", "platform": "linux", "arch": "x64", "generator": "Ninja", "cmakeOptions": { "CMAKE_C_COMPILER": "gcc-14", "CMAKE_CXX_COMPILER": "g++-14", "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON", "CMAKE_POLICY_DEFAULT_CMP0069": "NEW" } },
+    "linux-x64": { "runner": "ubuntu-26.04", "platform": "linux", "arch": "x64", "generator": "Ninja", "cmakeOptions": { "CMAKE_C_COMPILER": "gcc-15", "CMAKE_CXX_COMPILER": "g++-15", "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON", "CMAKE_POLICY_DEFAULT_CMP0069": "NEW" } },
     "darwin-arm64": { "runner": "macos-15", "platform": "darwin", "arch": "arm64", "generator": "Ninja", "cmakeOptions": { "CMAKE_OSX_ARCHITECTURES": "arm64", "CMAKE_OSX_DEPLOYMENT_TARGET": "13.3" } },
     "win32-x64": { "runner": "windows-2022", "platform": "win32", "arch": "x64", "generator": "Ninja", "cmakeOptions": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" } }
   }
