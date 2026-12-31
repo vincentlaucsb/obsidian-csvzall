@@ -44,7 +44,9 @@ desktops, run the same build steps, then `cd e2e` and run
 `npx playwright test --ignore-snapshots`. Font rendering and window controls vary by OS.
 
 The [tests](../e2e/viewer.spec.mjs) check keyboard focus, editing, cancellation,
-query execution, theme propagation and clearance above the status bar. Axe scans
+query execution, theme propagation and clearance above the status bar. They also
+check the computed font style of named headers and data cells in the CSV and
+SQL grids, even with screenshot comparisons disabled. Axe scans
 the viewer iframe for WCAG A and AA violations in each captured state. The only
 known exception is [the SQLite reference link](https://github.com/vincentlaucsb/csvzall/issues/42).
 Review the JSON reports alongside the images. Automated checks cannot verify

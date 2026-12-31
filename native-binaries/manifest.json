@@ -1,23 +1,23 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "repository": "vincentlaucsb/csvzall",
-  "sourceCommit": "e768b8aaf2ad0cfcafedc600a78de4670b3eeff0",
-  "buildKey": "cd6b15bb77f1a263bcf080e275aa3817b8202a426c96c991e926643cb95dceeb",
+  "sourceCommit": "78dbe5716b3056fddc8759974fa051a9ba1042bd",
+  "buildKey": "46f36baf188a91a22ef5d7a3ca877ba9f109f3e9f9fccda24506b4e291314698",
   "assets": {
     "linux-x64": {
-      "assetName": "csvzall-1.1.0-obsidian-linux-x64.tar.gz",
-      "sha256": "8fb4dd7baafe865222aacb6b2e96dde32a568617c248bb98b06b272728f11d0a",
-      "executableSha256": "5a9bf397a410a58100d9d18713e510193431d92a45cb7a0f548563caab700854"
+      "assetName": "csvzall-1.1.1-obsidian-linux-x64.tar.gz",
+      "sha256": "ac558b37e78695b9c7bfe812e1d54b540527e0be3dc79832a45d0f3f4c43cfe7",
+      "executableSha256": "cb9cd26ada944eb478abddda6a0484b5ffb8b4dbf17b074c4b0bdd6442dd4b8b"
     },
     "darwin-arm64": {
-      "assetName": "csvzall-1.1.0-obsidian-macos-arm64.tar.gz",
-      "sha256": "f33739231308f12692aae05dc5f7d73353cd2deb1763a8bf1e2675c63870294d",
-      "executableSha256": "c276b6728742a1cbd0fb13363d3e11fe2289e2e000bff2ce25017151c6bd4370"
+      "assetName": "csvzall-1.1.1-obsidian-macos-arm64.tar.gz",
+      "sha256": "5a3bade0e0fdeba4847640aa6a044fd67fdf2019a33756426dfad4518786a574",
+      "executableSha256": "e80e12c9dd7bf72ad8386aa57bd556ef6b2800091a91274d2aa95695a79f9f16"
     },
     "win32-x64": {
-      "assetName": "csvzall-1.1.0-obsidian-windows-x64.zip",
-      "sha256": "2ca11696f5301b8767e67d7474567856d1cc2a1d8dfb6b0656efddd80779a841",
-      "executableSha256": "13387c5a9c796772d8c9c9ca94392122bc9596cad5da4f4adbd2563ff187bc61"
+      "assetName": "csvzall-1.1.1-obsidian-windows-x64.zip",
+      "sha256": "89d096311b67c2e07632da0f7dc46a6e18b2c788f51d7ac79b3afea34f1e6ff0",
+      "executableSha256": "f972e7b79670fdb74f2f0e9486d1b6c1e8f958e774d52651bcf8f892aa4cfec7"
     }
   }
 }

@@ -7,10 +7,16 @@ export interface TableValue {
   sql: string;
   autoUpdate: boolean;
 }
+interface QueryColumn {
+  name: string;
+  label: string;
+  disabled?: boolean;
+}
 export interface TableFormOptions {
   value?: Partial<TableValue>;
   sources?: string[];
   columns?: string[];
+  queryColumns?: QueryColumn[];
   showSource?: boolean;
   showFormat?: boolean;
   showSyntax?: boolean;
@@ -26,6 +32,6 @@ export function tableQuery(value: Pick<TableValue, 'sql' | 'columns'>, limit?: n
 export function mountTableForm(root: HTMLElement, options: TableFormOptions): {
   getValue(): TableValue;
   setValue(value: Partial<TableValue>): void;
-  setColumns(names: string[], selected?: string[]): void;
+  setColumns(names: string[], selected?: string[], choices?: QueryColumn[]): void;
   dispose(): void;
 };

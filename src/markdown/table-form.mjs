@@ -108,6 +108,7 @@ export function mountTableForm(root, options) {
   const columnSearch = el('input', searchLabel); columnSearch.type = 'search';
   const queryColumns = el('div', queryPicker); queryColumns.className = 'csvzall-query-columns';
   const columnStatus = el('p', queryPicker); columnStatus.setAttribute('role', 'status');
+  const unnamedHelp = el('p', queryPicker, 'Give unavailable columns distinct names and save the CSV to use them in exports.');
   const expandColumns = el('button', queryPicker); expandColumns.type = 'button';
   let columnsExpanded = false;
   const help = el('p', root, 'Query the CSV as table data. Preview shows up to 20 rows.');
@@ -127,24 +128,27 @@ export function mountTableForm(root, options) {
   const submit = options.submit ? el('button', actions, options.submitLabel || 'Insert table') : null;
   if (submit) submit.type = 'button';
   let availableColumns = options.columns || [];
+  let queryChoices = options.queryColumns;
   let loadedSource = source.value;
   let pendingSelection = [];
   const checks = () => Array.from(columns.querySelectorAll('input'));
   function renderQueryColumns() {
     queryColumns.replaceChildren();
-    queryLegend.textContent = `Columns (${availableColumns.length})`;
+    const choices = queryChoices ?? availableColumns.map(name => ({ name, label: name }));
+    queryLegend.textContent = `Columns (${choices.length})`;
+    unnamedHelp.hidden = !choices.some(choice => choice.disabled);
     searchLabel.hidden = !columnsExpanded;
     const search = columnSearch.value.toLocaleLowerCase();
-    const visible = columnsExpanded ? availableColumns.filter(name => name.toLocaleLowerCase().includes(search)) : availableColumns.slice(0, 6);
-    visible.forEach(name => {
-      const button = el('button', queryColumns, name); button.type = 'button'; button.value = name;
-      button.disabled = query.disabled;
-      button.title = `Insert ${quoteColumn(name)}`;
+    const visible = columnsExpanded ? choices.filter(({ label }) => label.toLocaleLowerCase().includes(search)) : choices.slice(0, 6);
+    visible.forEach(({ name, label, disabled }) => {
+      const button = el('button', queryColumns, label); button.type = 'button'; button.value = name;
+      button.disabled = query.disabled || disabled === true;
+      button.title = disabled ? 'Name this column and save the CSV to use it in an export.' : `Insert ${quoteColumn(name)}`;
     });
     columnStatus.hidden = visible.length > 0;
-    columnStatus.textContent = availableColumns.length ? 'No matching columns.' : 'No columns available.';
-    expandColumns.hidden = availableColumns.length <= 6;
-    expandColumns.textContent = columnsExpanded ? 'Show fewer columns' : `Show all ${availableColumns.length} columns`;
+    columnStatus.textContent = choices.length ? 'No matching columns.' : 'No columns available.';
+    expandColumns.hidden = choices.length <= 6;
+    expandColumns.textContent = columnsExpanded ? 'Show fewer columns' : `Show all ${choices.length} columns`;
     expandColumns.setAttribute('aria-expanded', String(columnsExpanded));
   }
   function renderColumns(selected) {
@@ -211,7 +215,7 @@ export function mountTableForm(root, options) {
   on(root, 'change', changed);
   on(queryColumns, 'click', event => {
     const button = event.target.closest('button');
-    if (!button || button.parentElement !== queryColumns || query.disabled || disposed) return;
+    if (!button || button.parentElement !== queryColumns || button.disabled || query.disabled || disposed) return;
     const quoted = quoteColumn(button.value);
     if (!query.value.trim()) {
       query.value = `SELECT ${quoted} FROM data`;
@@ -244,6 +248,6 @@ export function mountTableForm(root, options) {
   if (submit) on(submit, 'click', () => void run('submit'));
   setValue(options.value);
   if (source.value && options.loadColumns) source.dispatchEvent(new doc.defaultView.Event('change'));
-  return { getValue, setValue, setColumns(names, selected = []) { availableColumns = names; pendingSelection = selected; columnsExpanded = false; columnSearch.value = ''; renderColumns(selected); },
+  return { getValue, setValue, setColumns(names, selected = [], choices) { availableColumns = names; queryChoices = choices; pendingSelection = selected; columnsExpanded = false; columnSearch.value = ''; renderColumns(selected); },
     dispose() { disposed = true; controller.abort(); ++sourceRevision; listeners.forEach(remove => remove()); root.replaceChildren(); } };
 }
