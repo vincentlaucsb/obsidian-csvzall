@@ -1,0 +1,10 @@
+{
+  "name": "csvzall-obsidian-e2e",
+  "private": true,
+  "scripts": { "test": "playwright test" },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "axe-core": "4.14.1",
+    "obsidian-launcher": "3.5.0"
+  }
+}
