@@ -1,6 +1,6 @@
 import { chromium, expect, test } from "@playwright/test";
 import axe from "axe-core";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import ObsidianLauncher from "obsidian-launcher";
 
@@ -8,7 +8,7 @@ const version = "1.16.2";
 const file = "Reading list.csv";
 
 async function scan(frame, info, state) {
-  await frame.evaluate(axe.source);
+  if (!await frame.evaluate(() => !!window.axe)) await frame.evaluate(axe.source);
   const violations = await frame.evaluate(async () => {
     const results = await window.axe.run(document, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
@@ -16,11 +16,27 @@ async function scan(frame, info, state) {
     return results.violations;
   });
   await writeFile(info.outputPath(state + "-axe.json"), JSON.stringify(violations, null, 2));
-  const summary = violations.map(({ id, impact, nodes }) => ({
-    id, impact, count: nodes.length, target: nodes[0].target, reason: nodes[0].failureSummary,
-  }));
-  if (summary.length) console.log(summary);
-  expect.soft(summary.filter(v => ["serious", "critical"].includes(v.impact))).toEqual([]);
+  const unexpected = [];
+  for (const { id, impact, nodes } of violations) {
+    for (const { target, failureSummary, any } of nodes) {
+      // Pinned native helper: https://github.com/vincentlaucsb/csvzall/issues/42
+      if (state === "query" && id === "color-contrast" && impact === "serious" &&
+          target.length === 1 && target[0] === "#sqlite-documentation" &&
+          any.find(check => check.id === id)?.data?.contrastRatio >= 3.42) {
+        console.warn("Known SQLite reference contrast issue (csvzall#42)", failureSummary);
+        continue;
+      }
+      unexpected.push({ id, impact, target, failureSummary });
+    }
+  }
+  expect.soft(unexpected).toEqual([]);
+}
+
+async function capture(page, info, name) {
+  await page.mouse.move(650, 21);
+  await expect(page.locator(".tooltip")).toHaveCount(0);
+  await expect.soft(page).toHaveScreenshot(name);
+  await page.screenshot({ path: info.outputPath(name), animations: "disabled", caret: "hide" });
 }
 
 for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dark", "../.mobile-dist"]]) {
@@ -61,7 +77,7 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       const count = await viewer.locator("#record-count").boundingBox();
       const bar = await page.locator(".status-bar").boundingBox();
       expect.soft(count.y + count.height).toBeLessThanOrEqual(bar.y);
-      await expect.soft(page).toHaveScreenshot(`${edition}-library.png`);
+      await capture(page, info, `${edition}-library.png`);
       const frame = await (await iframe.elementHandle()).contentFrame();
       await scan(frame, info, "library");
 
@@ -71,10 +87,11 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       await page.keyboard.press("Enter");
       const input = viewer.locator(".ag-cell-inline-editing input");
       await expect(input).toBeFocused();
+      await expect(input).toHaveAccessibleName(/.+/);
       await input.fill("Lucy Maud Montgomery");
-      await page.mouse.move(650, 21);
+
       if (edition === "lite") {
-        await expect.soft(page).toHaveScreenshot("lite-edit.png");
+        await capture(page, info, "lite-edit.png");
         await scan(frame, info, "edit");
       }
       await input.press("Escape");
@@ -86,8 +103,8 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
         await sql.fill("SELECT Title, Author, Pages FROM data\nWHERE CAST(Status AS TEXT) = 'Finished'\nORDER BY CAST(Pages AS INTEGER) DESC;");
         await sql.press("Control+Enter");
         await expect(viewer.locator("#sql-grid").getByRole("gridcell").first()).toHaveText("Jane Eyre");
-        await page.mouse.move(650, 21);
-        await expect.soft(page).toHaveScreenshot("desktop-query.png");
+
+        await capture(page, info, "desktop-query.png");
         await scan(frame, info, "query");
       }
     } catch (error) {
@@ -96,8 +113,12 @@ for (const [edition, theme, build] of [["desktop", "light", ".."], ["lite", "dar
       }
       throw error;
     } finally {
-      await browser?.close();
-      proc.kill();
+      try {
+        await browser?.close();
+      } finally {
+        proc.kill();
+        await rm(configDir, { recursive: true, force: true, maxRetries: 5 });
+      }
     }
   });
 }

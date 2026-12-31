@@ -160,6 +160,8 @@ csvzall Lite is a lightweight alternative to
 who need basic CSV viewing and editing. It works on computers, phones, and
 tablets without installing a helper binary or running a local server.
 
+![Editing an author's name in a reading list with csvzall Lite in Obsidian's dark theme.](https://raw.githubusercontent.com/vincentlaucsb/obsidian-csvzall/main/e2e/screenshots/lite-edit.png)
+
 If csvzall Lite saves you time, please star this repository. It helps other
 Obsidian users find the plugin and helps me gauge demand for continued support.
 

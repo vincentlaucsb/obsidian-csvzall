@@ -20,6 +20,43 @@ CI runs this independently of the normal desktop/mobile regression suite.
 The archive LF scan honors ignore rules and text attributes without Git;
 imported `-text` assets remain byte-preserved in both modes.
 
+## Obsidian screenshots and accessibility
+
+[Obsidian screenshots](../.github/workflows/obsidian-e2e.yml) builds both
+plugins from this repository on pull requests, pushes to main and manual runs.
+Playwright drives the pinned Electron app under Xvfb. Each test uses its own
+profile and vault with just [Reading list.csv](../demo-vault/Reading%20list.csv)
+and one plugin. Lite runs in desktop Obsidian, so touch input and mobile
+keyboards still need device testing.
+
+To reproduce on Ubuntu 24.04 with Node 24 and Xvfb, run from the repository root
+
+```sh
+npm ci
+npm ci --prefix e2e
+npm run build
+npm run build:mobile
+xvfb-run -a -s "-screen 0 1600x1000x24" npm test --prefix e2e
+```
+
+The launcher downloads Obsidian on first use. For a functional check on other
+desktops, run the same build steps, then `cd e2e` and run
+`npx playwright test --ignore-snapshots`. Font rendering and window controls vary by OS.
+
+The [tests](../e2e/viewer.spec.mjs) check keyboard focus, editing, cancellation,
+query execution, theme propagation and clearance above the status bar. Axe scans
+the viewer iframe for WCAG A and AA violations in each captured state. The only
+known exception is [the SQLite reference link](https://github.com/vincentlaucsb/csvzall/issues/42).
+Review the JSON reports alongside the images. Automated checks cannot verify
+screen reader announcements or the usability of the entire app.
+
+Download the **obsidian-viewers** artifact for current captures, axe reports
+and Playwright diffs on mismatches. CI never accepts missing or changed baselines.
+For an intentional change, review the actual Linux capture at full size, copy
+the approved PNG to [e2e/screenshots](../e2e/screenshots) under its original
+name and commit it. The desktop query and Lite edit images also appear on the
+Community pages. Keep them free of transient notices, clipped text and private data.
+
 ## Type-safety gate
 
 The lint/build gate also checks tracked and non-ignored new text files for LF
