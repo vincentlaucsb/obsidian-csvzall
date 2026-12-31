@@ -7,6 +7,8 @@ Open, edit, create, and chart CSV/TSV files directly inside Obsidian.
 
 Ever wanted to treat CSV files as a virtual SQL database, and export the query results to your notes? You can do that too.
 
+![A SQLite query in Obsidian filters a reading list to finished books and sorts them by page count.](https://raw.githubusercontent.com/vincentlaucsb/obsidian-csvzall/main/e2e/screenshots/desktop-query.png)
+
 This plugin automatically includes a pinned version of the [csvzall](https://github.com/vincentlaucsb/csvzall) helper. It is a C++ app compiled for your specific operating system and CPU, giving you a lightning fast editing and viewing experience, even on files that are hundreds of megabytes big.
 
 If csvzall saves you time, please [star this repository](https://github.com/vincentlaucsb/obsidian-csvzall) [![GitHub stars](https://img.shields.io/github/stars/vincentlaucsb/obsidian-csvzall?style=social)](https://github.com/vincentlaucsb/obsidian-csvzall). It helps other Obsidian

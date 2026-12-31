@@ -136,6 +136,8 @@ and [mobile demo-vault guidance](docs/mobile-demo-vault.md).
 
 ## Version Locations
 
+- `e2e/package.json` and `e2e/package-lock.json` pin the separate Playwright, axe-core and Obsidian launcher toolchain. `e2e/viewer.spec.mjs` pins both Obsidian app and installer. `.github/workflows/obsidian-e2e.yml` selects the runner, Node and action versions. Review all four Linux screenshots when upgrading the rendering environment.
+
 - `src/agents/AgentIntegration.ts` local `Installation.version` and generated `agent-runtime/<platform>-<arch>.json` `version`: agent integration ownership and locator schemas (currently 1), independent of plugin releases. Locator `helperVersion` and `executableSha256` identify the prepared bundled helper, independently of the plugin version.
 
 - `manifest.json`: Obsidian plugin version and minimum supported Obsidian app version.

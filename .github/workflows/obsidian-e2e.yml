@@ -1,0 +1,39 @@
+name: Obsidian screenshots
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  viewers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix e2e
+      - run: npm run build && npm run build:mobile
+      - name: Exercise desktop and Lite in Obsidian
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" npm test --prefix e2e
+      - name: Upload screenshots and accessibility results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: obsidian-viewers
+          path: |
+            .test-build/playwright/**/*.png
+            .test-build/playwright/**/*.json
+            .test-build/playwright/**/*.md
+            !.test-build/playwright/**/Library/**
+          if-no-files-found: warn

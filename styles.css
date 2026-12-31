@@ -17,6 +17,11 @@
   background: var(--background-primary);
 }
 
+/* The floating desktop status bar otherwise obscures the viewer's record count. */
+body:not(.is-mobile) .csvzall-view-frame {
+  margin-bottom: var(--size-4-8, 32px);
+}
+
 .csvzall-mobile-toolbar {
   display: flex;
   flex: 0 0 auto;
