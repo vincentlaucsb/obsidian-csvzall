@@ -82,29 +82,32 @@ test("packaged Lite worker preserves delimiters, quotes, BOM, newlines and heade
   }
 });
 
-test("packaged Lite worker keeps wider rows and the first row, blocks headers, and permits repair", async () => {
+test("packaged Lite worker keeps a short header and lets users name wider columns", async () => {
   const worker = packagedWorker();
   await worker.check("init");
   for (const delimiter of [",", ";", "\t", "|"]) {
     const text = `a${delimiter}b\n1${delimiter}2\n3${delimiter}4${delimiter}EXTRA\n5${delimiter}6\n`;
     const schema = await worker.open(text);
     assert.equal(schema.csvOptions.delimiter, delimiter);
-    assert.equal(schema.csvOptions.hasHeaders, false);
-    assert.match(schema.csvOptions.headersDisabledReason, /3 versus 2/);
-    assert.equal(schema.columns.join(","), "A,B,C");
-    assert.equal(schema.rowCount, 4);
+    assert.equal(schema.csvOptions.hasHeaders, true);
+    assert.equal(schema.csvOptions.headersDisabledReason, undefined);
+    assert.equal(schema.columns.join(","), "a,b,Column 3");
+    assert.deepEqual([...schema.generatedColumns], [false, false, true]);
+    assert.equal(schema.rowCount, 3);
+    assert.equal(await worker.save(), text);
+    const headerless = await worker.check("csvOptions", { delimiter, quote: '"', hasHeaders: false });
+    assert.equal(headerless.columns.join(","), "A,B,C");
+    assert.equal(headerless.rowCount, 4);
     const expected = [["a", "b", ""], ["1", "2", ""], ["3", "4", "EXTRA"], ["5", "6", ""]];
     for (let offset = 0; offset < 4; offset++) {
       assert.equal(JSON.stringify((await worker.check("readRows", { offset, limit: 1 })).rows[0]), JSON.stringify(expected[offset]));
     }
-    const rejected = await worker.request("csvOptions", { delimiter, quote: '"', hasHeaders: true });
-    assert.equal(rejected.ok, false);
-    assert.match(rejected.error, /Headers are disabled/);
     await worker.check("editCell", { rowIndex: 0, column: "C", value: "c" });
-    assert.equal(await worker.save(), `a${delimiter}b${delimiter}c\n1${delimiter}2${delimiter}\n3${delimiter}4${delimiter}EXTRA\n5${delimiter}6${delimiter}\n`);
+    assert.equal(await worker.save(), text.replace("\n", `${delimiter}c\n`));
     const repaired = await worker.check("csvOptions", { delimiter, quote: '"', hasHeaders: true });
     assert.equal(repaired.csvOptions.hasHeaders, true);
     assert.equal(repaired.csvOptions.headersDisabledReason, undefined);
+    assert.equal(repaired.columns.join(","), "a,b,c");
     assert.equal(repaired.rowCount, 3);
   }
   // A comma in the short first record must not override a delimiter inferred
@@ -114,8 +117,28 @@ test("packaged Lite worker keeps wider rows and the first row, blocks headers, a
     const text = `name, role\nAlice, admin${delimiter}London\nBob${delimiter}Paris\nCarol${delimiter}Rome\nDan${delimiter}Berlin\n`;
     const schema = await worker.open(text);
     assert.equal(schema.csvOptions.delimiter, delimiter);
-    assert.equal(schema.csvOptions.hasHeaders, false);
-    assert.equal(schema.rowCount, 5);
-    assert.equal(await worker.save(), text.replace("name, role\n", `name, role${delimiter}\n`));
+    assert.equal(schema.csvOptions.hasHeaders, true);
+    assert.deepEqual([...schema.columns], ["name, role", "Column 2"]);
+    assert.equal(schema.rowCount, 4);
+    assert.equal(await worker.save(), text);
   }
+});
+
+test("packaged Lite worker preserves an early edit when indexing discovers another column", async () => {
+  const worker = packagedWorker();
+  await worker.check("init");
+  const text = "id,notes\n" + "1,before\n".repeat(800) + "2,later,extra\n";
+  const first = await worker.open(text);
+  assert.equal(first.indexComplete, false);
+  assert.equal(first.columns.length, 2);
+  const column = first.columnIds[1];
+  await worker.check("editCell", { rowIndex: 0, column, value: "changed" });
+  const full = await worker.check("advanceIndex");
+  assert.equal(full.indexComplete, true);
+  assert.equal(full.rowCount, 801);
+  assert.equal(full.columnIds[1], column);
+  assert.deepEqual([...full.generatedColumns], [false, false, true]);
+  const page = await worker.check("readRows", { offset: 0, limit: 1 });
+  assert.deepEqual([...page.rows[0]], ["1", "changed", ""]);
+  assert.equal(await worker.save(), text.replace("before", "changed"));
 });
