@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repository": "vincentlaucsb/csvzall",
-  "sourceCommit": "e768b8aaf2ad0cfcafedc600a78de4670b3eeff0",
-  "version": "1.1.0",
+  "sourceCommit": "78dbe5716b3056fddc8759974fa051a9ba1042bd",
+  "version": "1.1.1",
   "tools": { "cmake": "3.31.10", "ninja": "1.13.2", "python": "3.12", "esbuild": "0.25.12" },
   "cmakeOptions": {
     "CMAKE_BUILD_TYPE": "Release",
